@@ -15,8 +15,8 @@ public internet. This is **Task 1** of the Five Engineering Tasks bootcamp.
 
 | Service     | URL |
 |-------------|-----|
-| API + Consumer (same origin) | `https://api-production-a74d.up.railway.app` |
-| Consumer (root) | `https://api-production-a74d.up.railway.app/` |
+| API + Consumer (same origin) | `https://<your-api-host>` |
+| Consumer (root) | `https://<your-api-host>/` |
 
 The API is live, seeded, and verified from the public internet. Everything below is
 documented against the live URL — paste any curl and run it. (If you get a `429`, you hit the
@@ -215,7 +215,7 @@ Query params: `limit`, `page`, `offset`, `sort` (`name`/`rating`/`created_at`),
 `order` (`asc`/`desc`); filters `city`, `cuisine`, `status`, `rating_min`.
 
 ```bash
-curl "https://api-production-a74d.up.railway.app/api/v1/restaurants?limit=2&city=Lagos&sort=rating&order=desc"
+curl "https://<your-api-host>/api/v1/restaurants?limit=2&city=Lagos&sort=rating&order=desc"
 ```
 
 Response (200):
@@ -267,7 +267,7 @@ No query parameters. An invalid (non-UUID) id → `400 INVALID_REQUEST`; a valid
 uuid → `404 RESOURCE_NOT_FOUND`.
 
 ```bash
-curl "https://api-production-a74d.up.railway.app/api/v1/restaurants/809990a9-dfb9-4e72-86f9-7f19df8b503f"
+curl "https://<your-api-host>/api/v1/restaurants/809990a9-dfb9-4e72-86f9-7f19df8b503f"
 ```
 
 Response (200):
@@ -302,7 +302,7 @@ filters `category`, `available`, `min_price`, `max_price`. The restaurant id mus
 else `404`.
 
 ```bash
-curl "https://api-production-a74d.up.railway.app/api/v1/restaurants/809990a9-dfb9-4e72-86f9-7f19df8b503f/menu?available=true&sort=price&order=desc&limit=2"
+curl "https://<your-api-host>/api/v1/restaurants/809990a9-dfb9-4e72-86f9-7f19df8b503f/menu?available=true&sort=price&order=desc&limit=2"
 ```
 
 Response (200):
@@ -351,7 +351,7 @@ Query params: `limit`, `page`, `offset`, `sort` (`name`/`created_at`), `order`;
 filters `city`, `status`.
 
 ```bash
-curl "https://api-production-a74d.up.railway.app/api/v1/customers?city=Benin+City&limit=2"
+curl "https://<your-api-host>/api/v1/customers?city=Benin+City&limit=2"
 ```
 
 Response (200):
@@ -394,7 +394,7 @@ Response (200):
 #### `GET /customers/:id` — one customer
 
 ```bash
-curl "https://api-production-a74d.up.railway.app/api/v1/customers/db6e1f0f-a90a-4e59-b546-590c41a6f998"
+curl "https://<your-api-host>/api/v1/customers/db6e1f0f-a90a-4e59-b546-590c41a6f998"
 ```
 
 Response (200): `data` is the single customer object (same shape as a list item above),
@@ -408,7 +408,7 @@ Query params: `limit`, `page`, `offset`, `sort` (`created_at`/`total_amount`/`st
 `order`; filters `status`, `restaurant_id`, `customer_id`. Each order embeds its `items`.
 
 ```bash
-curl "https://api-production-a74d.up.railway.app/api/v1/orders?customer_id=db6e1f0f-a90a-4e59-b546-590c41a6f998&status=pending&limit=1"
+curl "https://<your-api-host>/api/v1/orders?customer_id=db6e1f0f-a90a-4e59-b546-590c41a6f998&status=pending&limit=1"
 ```
 
 Response (200):
@@ -448,7 +448,7 @@ one, and `meta.total: 1` reflects that.
 #### `GET /orders/:id` — one order (with items)
 
 ```bash
-curl "https://api-production-a74d.up.railway.app/api/v1/orders/873854b7-7098-4413-8ccc-c95e115c8045"
+curl "https://<your-api-host>/api/v1/orders/873854b7-7098-4413-8ccc-c95e115c8045"
 ```
 
 Response (200): `data` is the single order object exactly as shown in the list item above,
@@ -470,7 +470,7 @@ Business rules enforced server-side:
 - `total_amount` is **computed server-side** (Σ quantity × unit_price snapshot) — never accepted from the client
 
 ```bash
-curl -X POST "https://api-production-a74d.up.railway.app/api/v1/orders" \
+curl -X POST "https://<your-api-host>/api/v1/orders" \
   -H "Content-Type: application/json" \
   -d '{
     "customer_id": "db6e1f0f-a90a-4e59-b546-590c41a6f998",
@@ -523,7 +523,7 @@ delivered`; cancellable from any state except `delivered`) — an illegal transi
 `409 CONFLICT`. Not found → `404`.
 
 ```bash
-curl -X PATCH "https://api-production-a74d.up.railway.app/api/v1/orders/cd81b380-595b-4fb8-9388-61a64c83e09d" \
+curl -X PATCH "https://<your-api-host>/api/v1/orders/cd81b380-595b-4fb8-9388-61a64c83e09d" \
   -H "Content-Type: application/json" \
   -d '{ "status": "confirmed" }'
 ```
@@ -557,7 +557,7 @@ Response (200): `data` is the updated order with `status: "confirmed"` and a ref
 Example illegal transition (`delivered` → anything) → `409`:
 
 ```bash
-curl -i -X PATCH "https://api-production-a74d.up.railway.app/api/v1/orders/873854b7-7098-4413-8ccc-c95e115c8045" \
+curl -i -X PATCH "https://<your-api-host>/api/v1/orders/873854b7-7098-4413-8ccc-c95e115c8045" \
   -H "Content-Type: application/json" \
   -d '{ "status": "preparing" }'
 ```
@@ -570,7 +570,7 @@ Order items are deleted by cascade. Not found → `404`. The response echoes the
 order's id (not `true`).
 
 ```bash
-curl -X DELETE "https://api-production-a74d.up.railway.app/api/v1/orders/cd81b380-595b-4fb8-9388-61a64c83e09d"
+curl -X DELETE "https://<your-api-host>/api/v1/orders/cd81b380-595b-4fb8-9388-61a64c83e09d"
 ```
 
 Response (200):
@@ -628,18 +628,18 @@ This README is the API documentation. Method, path, query parameters with types 
 defaults, a runnable curl example and a real response for every endpoint are in Step 3.
 Design decisions are in the dedicated section below.
 
-## Step 7 — Deployment (Railway)
+## Step 7 — Deployment
 
 Deployed via a 3-stage Dockerfile (`node:22` builds the consumer → `golang:1.27` builds the
 API + seed binaries → `alpine:3.20` runtime serving the API **and** the built consumer on
-`:8000`). PostgreSQL is provisioned on Railway and configured via `DATABASE_URL`.
+`:8000`). PostgreSQL is provisioned by your host and configured via `DATABASE_URL`.
 
 **Seeding production (important):** the seed binary is built into the image but the runtime
 command runs the API only — that is deliberate, because the seed **truncates** the tables and
 must never run on every deploy. You seed production **once**:
 
 ```
-# from the container/project with DATABASE_URL set to the Railway Postgres
+# from the container/project with DATABASE_URL set to the production Postgres
 ./fooddelivery-seed
 # seeded 350 restaurants, 3500 menu items, 320 customers, 2100 orders
 ```
@@ -669,8 +669,8 @@ filtering and sorting work together from outside:
   delivered`, showing "On the way" only once the courier is actually on the move
 
 It calls the API same-origin (`/api/v1`), served by the API binary itself, so the deployed
-consumer at `https://api-production-a74d.up.railway.app/` talks to
-`https://api-production-a74d.up.railway.app/api/v1/...` — the public URL, never localhost.
+consumer at `https://<your-api-host>/` talks to
+`https://<your-api-host>/api/v1/...` — the public URL, never localhost.
 To point a separately hosted build at the API, set `VITE_API_URL` (see
 `frontend/.env.example`).
 
@@ -814,7 +814,7 @@ Dockerfile             # 3-stage build; serves API + consumer on :8000
 | Honest status codes 400/404/422/429 | ✅ verified on the live API |
 | Rate limiting in config | ✅ `RATE_LIMIT_*` env vars, `Retry-After` header |
 | Full docs with curl + response examples | ✅ this README (Step 3) — responses are real API output |
-| Live public URL | ✅ `https://api-production-a74d.up.railway.app` |
+| Live public URL | ✅ `https://<your-api-host>` |
 | Consumer calls the live URL | ✅ same-origin at the live URL, verified `200 text/html` at `/` |
 | Seed run against production | ✅ live `total: 350` confirmed |
 

@@ -141,7 +141,7 @@ export default function CartDrawer({ cart, onClose, onChangeQty, onRemove, onCle
                   maxLength={500}
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  placeholder="e.g. 12 Admiralty Way, Lekki Phase 1, Lagos"
+                   placeholder="Enter the address where we should deliver"
                 />
               </label>
 

@@ -285,7 +285,6 @@ export const CITIES = [
   'Kano',
   'Ibadan',
   'Port Harcourt',
-  'Benin City',
   'Enugu',
 ]
 

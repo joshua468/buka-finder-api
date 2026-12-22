@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { listMenu } from '../lib/api.js'
-import { bannerImage, cuisineGradient, dishImage, naira, STATUS_LABEL, STATUS_TONE } from '../lib/constants.js'
+import { cuisineGradient, dishImage, naira, STATUS_LABEL, STATUS_TONE } from '../lib/constants.js'
 import './Drawer.css'
 
 export default function MenuDrawer({ restaurant, onClose, cart, onAdd }) {
@@ -52,6 +52,8 @@ export default function MenuDrawer({ restaurant, onClose, cart, onAdd }) {
     (list) => (category === 'All' ? list : list.filter((i) => i.category === category)),
     [category],
   )
+  const displayedItems = shown(visible)
+  const menuBanner = displayedItems.length ? dishImage(displayedItems[0]) : null
 
   if (!restaurant) return null
 
@@ -66,10 +68,10 @@ export default function MenuDrawer({ restaurant, onClose, cart, onAdd }) {
           className="drawer__head"
           style={{ background: cuisineGradient(restaurant.cuisine_type) }}
         >
-          {bannerImage(restaurant.cuisine_type, restaurant.name) && (
+          {menuBanner && (
             <img
               className="drawer__banner-img"
-              src={bannerImage(restaurant.cuisine_type, restaurant.name)}
+              src={menuBanner}
               alt=""
               aria-hidden="true"
               onError={(e) => { e.currentTarget.style.display = 'none' }}
@@ -127,13 +129,13 @@ export default function MenuDrawer({ restaurant, onClose, cart, onAdd }) {
             </div>
           ) : null}
 
-          {!loading && !error && shown(visible).length === 0 && (
+          {!loading && !error && displayedItems.length === 0 && (
             <p className="drawer__empty">Nothing in this category right now.</p>
           )}
 
           {!loading && !error && (
             <ul className="drawer__list">
-              {shown(visible).map((item) => {
+              {displayedItems.map((item) => {
                 const img = dishImage(item)
                 const inCart = cart?.[item.id] || 0
                 return (

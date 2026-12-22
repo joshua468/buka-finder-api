@@ -39,4 +39,4 @@ same-origin `/api/v1`.
 ## Production
 
 The API binary serves `dist/` itself (see `cmd/api/main.go`), so the deployed consumer
-lives at the API origin — e.g. `https://api-production-a74d.up.railway.app/`.
+lives at the API origin — e.g. `https://<your-api-host>/`.

@@ -1,6 +1,6 @@
 // Task 8: the consumer must call the public URL. In dev we use the Vite proxy
 // (/api/v1 -> localhost), but `VITE_API_URL` points the build at a live URL
-// (e.g. https://api-production-a74d.up.railway.app) so the same code works deployed.
+// (e.g. your deployed API URL) so the same code works deployed.
 const API = import.meta.env.VITE_API_URL ?? '/api/v1'
 
 export const PAGE_SIZE = 20
@@ -39,8 +39,15 @@ export async function getFirstCustomer() {
 }
 
 export async function getOrder(orderId) {
-  const body = await api(`/orders/${orderId}`)
-  return body.data
+  try {
+    const body = await api(`/orders/${encodeURIComponent(orderId)}`)
+    return body.data
+  } catch (error) {
+    if (error.status === 400 || error.status === 404) {
+      throw new Error('We could not find that order. Please check the order ID and try again.')
+    }
+    throw new Error('We could not load that order right now. Please try again.')
+  }
 }
 
 export async function getRestaurant(restaurantId) {

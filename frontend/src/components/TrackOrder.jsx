@@ -31,13 +31,24 @@ function phaseAt(t) {
 
 // Deterministic (stable per order) fake rider for the demo.
 const RIDERS = [
-  { name: 'Chuka Okafor', vehicle: 'Motorbike' },
-  { name: 'Amina Bello', vehicle: 'Bicycle' },
-  { name: 'Kelechi Eze', vehicle: 'Motorbike' },
-  { name: 'Tunde Adisa', vehicle: 'Motorbike' },
-  { name: 'Ngozi Nwosu', vehicle: 'Motorbike' },
-  { name: 'Ibrahim Musa', vehicle: 'Bicycle' },
+  { name: 'Chuka Okafor', vehicle: 'Motorbike', phone: '+234 800 000 0001', image: '/images/riders/rider-1.jpg' },
+  { name: 'Amina Bello', vehicle: 'Bicycle', phone: '+234 800 000 0002', image: '/images/riders/rider-2.jpg' },
+  { name: 'Kelechi Eze', vehicle: 'Motorbike', phone: '+234 800 000 0003', image: '/images/riders/rider-3.jpg' },
+  { name: 'Tunde Adisa', vehicle: 'Motorbike', phone: '+234 800 000 0004', image: '/images/riders/rider-4.jpg' },
+  { name: 'Ngozi Nwosu', vehicle: 'Motorbike', phone: '+234 800 000 0005', image: '/images/riders/rider-5.jpg' },
+  { name: 'Ibrahim Musa', vehicle: 'Bicycle', phone: '+234 800 000 0006', image: '/images/riders/rider-6.jpg' },
 ]
+
+function RiderAvatar({ name, image }) {
+  const [failed, setFailed] = useState(false)
+  return (
+    <div className="track-avatar" aria-hidden="true">
+      {failed
+        ? name.split(' ').map((w) => w[0]).join('')
+        : <img className="track-avatar__img" src={image} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} />}
+    </div>
+  )
+}
 function riderFor(id) {
   let h = 0
   for (let i = 0; i < Math.min(id.length, 12); i++) h = (h * 31 + id.charCodeAt(i)) % 997
@@ -191,6 +202,10 @@ export default function TrackOrder({ orderId, onClose, onBackToRestaurants }) {
   const rider = order ? riderFor(order.id) : null
   const etaMin = cancelled || delivered ? 0 : Math.max(1, Math.ceil(FULL_ETA_MIN * (1 - elapsed / RIDE_END)))
   const phase = PHASES[idx]
+  const restaurantAddress = restaurant
+    ? [restaurant.address, restaurant.city].filter(Boolean).join(', ')
+    : 'Loading restaurant location…'
+  const deliveryAddress = order?.delivery_address || order?.delivery_city || 'Delivery location unavailable'
 
   // Parked beside the buka during the pre-ride steps; on the road along the
 // route once "On the way" begins (>= RIDE_START sim-seconds).
@@ -276,7 +291,7 @@ export default function TrackOrder({ orderId, onClose, onBackToRestaurants }) {
 
               {/* Live map */}
               <div className="track-map">
-                <svg viewBox="0 0 400 240" role="img" aria-label="Delivery route map">
+                <svg viewBox="0 0 400 240" role="img" aria-label={`Delivery route from ${restaurantAddress} to ${deliveryAddress}`}>
                   {BLOCKS.map(([x, y, w, h], i) => (
                     <rect key={`b${i}`} x={x} y={y} width={w} height={h} rx="3" className="track-map__block" />
                   ))}
@@ -288,8 +303,6 @@ export default function TrackOrder({ orderId, onClose, onBackToRestaurants }) {
                   ))}
                   <line x1="214" y1="14" x2="214" y2="226" className="track-map__street track-map__street--main" />
                   <line x1="14" y1="156" x2="386" y2="156" className="track-map__street track-map__street--main" />
-                  <text x="222" y="30" className="track-map__roadname">Admiralty Way</text>
-                  <text x="30" y="150" className="track-map__roadname">Victory Road</text>
 
                   <path d={d} className="track-map__route" />
                   <path d={d} pathLength="100" strokeDasharray={cancelled ? '0 100' : `${pct} 100`} className="track-map__route track-map__route--prog" />
@@ -299,7 +312,7 @@ export default function TrackOrder({ orderId, onClose, onBackToRestaurants }) {
                     <path d="M0 -4 4.5 3.4H-4.5Z" />
                   </g>
                   <text x={ROUTE[0][0] + 14} y={ROUTE[0][1] + 5} className="track-map__label">
-                    {restaurant?.name || 'The buka'}
+                    {restaurantAddress}
                   </text>
 
                   <g transform={`translate(${ROUTE[ROUTE.length - 1][0]} ${ROUTE[ROUTE.length - 1][1]})`} className="track-map__home">
@@ -307,7 +320,7 @@ export default function TrackOrder({ orderId, onClose, onBackToRestaurants }) {
                     <circle r="2.6" cx="0" cy="6.2" />
                   </g>
                   <text x={ROUTE[ROUTE.length - 1][0] - 10} y={ROUTE[ROUTE.length - 1][1] - 12} textAnchor="end" className="track-map__label">
-                    {order.delivery_city || 'Home'}
+                    {deliveryAddress}
                   </text>
 
                   {!cancelled && !delivered && (
@@ -319,7 +332,7 @@ export default function TrackOrder({ orderId, onClose, onBackToRestaurants }) {
                       <g className="track-map__rider-ic" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
                         <circle cx="-5" cy="3.6" r="2.4" fill="currentColor" />
                         <circle cx="5" cy="3.6" r="2.4" fill="currentColor" />
-                        <path d="M-5 3.6 2 3.6 4 .4 6.4.2" />
+                        <path d="M-5 3.6 2 3.6 4 .4 6.4 .2" />
                         <path d="M2 3.6 3.8 -4.8H7" />
                         <path d="M7 -4.8 6.4 -2.4" />
                       </g>
@@ -355,12 +368,20 @@ export default function TrackOrder({ orderId, onClose, onBackToRestaurants }) {
               {/* Rider card */}
               {!cancelled && rider && (
                 <section className="track-card track-rider">
-                  <div className="track-avatar" aria-hidden="true">
-                    {rider.name.split(' ').map((w) => w[0]).join('')}
-                  </div>
+                  <RiderAvatar name={rider.name} image={rider.image} />
                   <div className="track-rider__info">
                     <p className="track-card__label">{delivered ? 'Your courier was' : 'Your courier is'} {rider.name}</p>
                     <p className="track-card__sub">{rider.vehicle} · {delivered ? 'delivered on time' : `estimated ~${etaMin} min`}</p>
+                    <a
+                      className="track-rider__phone"
+                      href={`tel:${rider.phone.replace(/\s/g, '')}`}
+                      aria-label={`Call ${rider.name}`}
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24c1.12.37 2.33.57 3.57.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02l-2.2 2.2Z" fill="currentColor" />
+                      </svg>
+                      <span>{rider.phone}</span>
+                    </a>
                   </div>
                   <div className="track-rider__badge">{delivered ? 'Done' : phase.id === 'on_the_way' ? 'On the way' : 'Awaiting pickup'}</div>
                 </section>
@@ -373,9 +394,7 @@ export default function TrackOrder({ orderId, onClose, onBackToRestaurants }) {
                   <span className="track-order__qty">{order.items?.length ?? 1} item{(order.items?.length ?? 1) === 1 ? '' : 's'}</span>
                 </div>
                 <p className="track-card__sub">
-                  {delivered
-                    ? (order.delivery_address || order.delivery_city || 'Delivered to the customer')
-                    : `${restaurant?.address}, ${restaurant?.city || order.delivery_city}`}
+                  {restaurantAddress} → {deliveryAddress}
                 </p>
                 <div className="track-order__row track-order__row--total">
                   <span className="track-card__label">Total</span>
@@ -390,7 +409,7 @@ export default function TrackOrder({ orderId, onClose, onBackToRestaurants }) {
                 </svg>
                 <div>
                   <p className="track-card__label">Delivering to</p>
-                  <p className="track-card__sub">{order.delivery_address || order.delivery_city}</p>
+                  <p className="track-card__sub">{deliveryAddress}</p>
                 </div>
               </section>
 
