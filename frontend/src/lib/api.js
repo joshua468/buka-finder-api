@@ -1,6 +1,6 @@
 // Task 8: the consumer must call the public URL. In dev we use the Vite proxy
 // (/api/v1 -> localhost), but `VITE_API_URL` points the build at a live URL
-// (e.g. your deployed API URL) so the same code works deployed.
+// (including /api/v1, e.g. https://<your-api-host>/api/v1) so the same code works deployed.
 const API = import.meta.env.VITE_API_URL ?? '/api/v1'
 
 export const PAGE_SIZE = 20

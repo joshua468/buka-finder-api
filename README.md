@@ -15,12 +15,13 @@ public internet. This is **Task 1** of the Five Engineering Tasks bootcamp.
 
 | Service     | URL |
 |-------------|-----|
-| API + Consumer (same origin) | `https://<your-api-host>` |
-| Consumer (root) | `https://<your-api-host>/` |
+| API + Consumer (same origin) | `https://buka-finder-api.vercel.app` |
+| Consumer (root) | `https://buka-finder-api.vercel.app/` |
 
-The API is live, seeded, and verified from the public internet. Everything below is
-documented against the live URL — paste any curl and run it. (If you get a `429`, you hit the
-rate limit; wait a minute — see Step 5.)
+The public Vercel deployment serves the React consumer and the `/api/v1/` contract from a
+deterministic snapshot exported by `go run ./cmd/export-demo` (the same data produced by
+`go run ./seed`). Everything below is documented against the live URL — paste any curl and run
+it. (If you get a `429`, you hit the rate limit; wait a minute — see Step 5.)
 
 ---
 

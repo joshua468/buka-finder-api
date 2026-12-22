@@ -39,4 +39,5 @@ same-origin `/api/v1`.
 ## Production
 
 The API binary serves `dist/` itself (see `cmd/api/main.go`), so the deployed consumer
-lives at the API origin — e.g. `https://<your-api-host>/`.
+lives at the API origin (or on Vercel with its `/api/v1` functions) — e.g.
+`https://buka-finder-api.vercel.app/`.
